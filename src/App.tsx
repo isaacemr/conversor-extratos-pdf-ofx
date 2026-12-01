@@ -19,14 +19,9 @@ export default function App() {
     <div className="min-h-screen">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-700 text-white">
-              <Icon.Swap size={18} />
-            </div>
-            <div>
-              <h1 className="text-base font-semibold leading-tight text-slate-900 sm:text-lg">Conversor de Extratos</h1>
-              <p className="text-xs text-slate-500">PDF ⇄ OFX para contabilidade e finanças</p>
-            </div>
+          <div>
+            <h1 className="font-display text-2xl font-bold leading-none text-slate-900 sm:text-[1.75rem]">Conversor de Extratos</h1>
+            <p className="mt-1 text-xs text-slate-500">PDF ⇄ OFX para contabilidade e finanças</p>
           </div>
           {/* No celular o selo desce para a linha de baixo; o logo fica sempre no canto superior direito. */}
           <div className="order-last flex w-full items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-800 lg:order-none lg:ml-auto lg:w-auto">

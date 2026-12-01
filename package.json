@@ -14,6 +14,7 @@
     "fixtures": "tsx scripts/gerar-fixtures.ts"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "pdfjs-dist": "^6.4.299",
