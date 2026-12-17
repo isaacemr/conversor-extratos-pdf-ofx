@@ -319,6 +319,50 @@ describe('Itaú (extrato mensal PJ): legenda à esquerda, saldo da conta × sald
   });
 });
 
+describe('Itaú Empresas (internet): razão social centralizada, três saldos por dia, quadro final', () => {
+  const r = (...c: string[]) => row(c, [12, 28, 28, 22, 14, 14], ['l', 'l', 'l', 'l', 'r', 'r']);
+  const lines = positioned([
+    [
+      [94, 'EMPRESA FICTICIA LTDA   CNPJ 00.000.000/0001-00      Agência 1234   Conta 0056789-0'],
+      [130, 'Saldo total          Limite da conta          Utilizado          Disponível'],
+      [150, 'R$ 8.001,00          R$ 1.000,00              R$ 0,00            R$ 1.000,00'],
+      [187, 'Lançamentos do período: 01/11/2026 até 30/11/2026'],
+      [214, r('Data', 'Lançamentos', 'Razão Social', 'CNPJ/CPF', 'Valor (R$)', 'Saldo (R$)')],
+      [227, r('31/10/2026', 'SALDO ANTERIOR', '', '', '', '9.001,00')],
+      [240, r('', '', 'FORNECEDOR UM')],
+      [245, r('05/11/2026', 'PIX ENVIADO', '', '11.111.111/0001-11', '-1.500,00')],
+      [250, r('', '', 'COMERCIO')],
+      [262, r('', '', 'CLIENTE DOIS')],
+      [273, r('05/11/2026', 'RECEBIMENTOS', 'SOCIEDADE', '22.222.222/0001-22', '500,00')],
+      [284, r('', '', 'SIMPLES')],
+      [296, r('05/11/2026', 'RES APLIC AUT MAIS', '', '', '1.000,00')],
+      [309, r('05/11/2026', 'SALDO TOTAL DISPONÍVEL DIA', '', '', '', '8.001,00')],
+      [322, r('05/11/2026', 'SALDO MOVIMENTAÇÃO CONTA', '', '', '', '1,00')],
+      [335, r('05/11/2026', 'SALDO APLIC. AUT.', '', '', '', '8.000,00')],
+      [362, 'Saldo da conta corrente'],
+      [388, r('Descrição', '', '', '', 'Valor (R$)', 'Saldo (R$)')],
+      [401, r('SALDO DISPONÍVEL SEM INVESTIMENTOS AUTOMÁTICOS', '', '', '', '', '')],
+      [414, r('VALOR TOTAL EM', 'APLICAÇÕES AUTOMÁTICAS', '', '', '', '8.000,00')],
+      [427, r('RENDIMENTOS DE', 'APLICAÇÕES AUTOMÁTICAS', '', '', '0,90', '')],
+      [549, 'Em caso de dúvidas contate seu gerente www.itau.com.br/empresas'],
+    ],
+  ]);
+  const res = parseStatement({ lines });
+
+  it('fecha pelo saldo da conta, ignora o quadro final e separa as razões sociais', () => {
+    expect(res.parserId).toBe('itau');
+    expect(res.stats.headerFound).toBe(true);
+    expect(key(res.statement)).toEqual([
+      ['2026-11-05', 'PIX ENVIADO FORNECEDOR UM COMERCIO 11.111.111/0001-11', -150000, ''],
+      ['2026-11-05', 'RECEBIMENTOS CLIENTE DOIS SOCIEDADE SIMPLES 22.222.222/0001-22', 50000, ''],
+      ['2026-11-05', 'RES APLIC AUT MAIS', 100000, ''],
+    ]);
+    expect(res.statement.account).toMatchObject({ bankId: '341', branchId: '1234', accountId: '0056789-0' });
+    expect(res.statement.openingBalance).toBe(100);
+    expect(res.statement.closingBalance).toBe(100);
+  });
+});
+
 describe('Cora: ordem decrescente com saldo do dia no topo e resumo no início', () => {
   const r = (...c: string[]) => row(c, [80, 20], ['l', 'r']);
   const lines = positioned([

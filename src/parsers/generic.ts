@@ -91,6 +91,7 @@ export interface Column {
 
 const HEADER_WORDS: Record<string, ColumnRole> = {
   DATA: 'date', DT: 'date', DIA: 'date',
+  RAZAO: 'description', CNPJCPF: 'description', CPFCNPJ: 'description',
   HISTORICO: 'description', DESCRICAO: 'description', LANCAMENTO: 'description', LANCAMENTOS: 'description',
   ESPECIFICACAO: 'description', MOVIMENTACAO: 'description', MOVIMENTACOES: 'description', DETALHAMENTO: 'description',
   TRANSACAO: 'description', TRANSACOES: 'description', OPERACAO: 'description', DETALHES: 'description', HIST: 'description',

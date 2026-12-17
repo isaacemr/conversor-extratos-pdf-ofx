@@ -29,6 +29,7 @@ O build em `dist/` é estático (HTML/JS/CSS) e pode ser hospedado em qualquer s
 ### PDF → OFX
 - Upload por arrastar e soltar ou seleção, com vários arquivos. Arquivos da **mesma conta** são combinados (ex.: meses seguidos); contas diferentes ficam separadas.
 - **Vários extratos num só PDF** (ex.: o arquivo junta Inter + BB + Sicoob): cada conta é detectada e vira um rascunho próprio, com abas para revisar e um botão para gerar o OFX de todas.
+- O tipo do arquivo é reconhecido pela extensão ou, se o nome não tiver `.pdf`/`.ofx`, pelo conteúdo.
 - PDFs **protegidos por senha**: a senha é pedida e usada só no navegador.
 - PDFs **escaneados** são detectados (pouco ou nenhum texto), e o OCR em português é oferecido.
 - Identificação automática de banco, agência, conta, tipo de conta e período. O que faltar é preenchido no formulário.
@@ -66,6 +67,7 @@ Os layouts abaixo foram testados com extratos reais, analisados localmente; nenh
 | Santander (Aplicativo Empresas) | Colunas Data/Histórico/Documento/Valor/Saldo; saldo por linha; ordem decrescente |
 | Santander (Internet Banking Empresarial) | Cabeçalho de dia com dia da semana ("Quarta, 30 de setembro de 2026"); coluna DEBITO/CREDITO sem título; **sem saldos no documento** (informe-os na conferência) |
 | Itaú (extrato mensal PJ) | Legenda de siglas à esquerda da tabela; colunas entradas/saídas com `-` no fim; aplicação automática: "Saldo anterior/final" incluem a aplicação, e o OFX usa o saldo da conta corrente ("Saldo em C/C"); página de movimentação do CDB e totalizador ignorados |
+| Itaú Empresas (internet, "Lançamentos do período") | Razão social em até três linhas centralizadas; três saldos por dia (o OFX usa "SALDO MOVIMENTAÇÃO CONTA"); quadro final "Saldo da conta corrente" ignorado |
 | Cora | Ordem decrescente com "Saldo do dia" no topo de cada dia; resumo com saldo inicial/final; sinais `+ R$` / `- R$` |
 | Nubank (conta PJ) | Banco reconhecido pelo layout (o texto quase não cita o Nubank e as contrapartes citam outros bancos); "Total de entradas/saídas" por dia define o sinal; quadro de resumo no topo; linha de período repetida em cada página; dados da contraparte nas linhas de baixo |
 

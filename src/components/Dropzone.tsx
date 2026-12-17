@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react';
+import { matchesType } from '../utils/file-type';
 import { Icon, cx } from './ui';
 
 interface Props {
@@ -16,10 +17,12 @@ export function Dropzone({ extensions, multiple, title, hint, compact, onFiles, 
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
 
-  const handle = (list: FileList | null) => {
+  const handle = async (list: FileList | null) => {
     if (!list || list.length === 0) return;
     const files = Array.from(list);
-    const ok = files.filter((f) => extensions.some((ext) => f.name.toLowerCase().endsWith(ext)));
+    // Aceita pela extensão ou, se o nome não ajuda ("Extrato 01.11 a 30.11"), pelo conteúdo.
+    const match = await Promise.all(files.map((f) => matchesType(f, extensions)));
+    const ok = files.filter((_, i) => match[i]);
     const bad = files.filter((f) => !ok.includes(f));
     if (bad.length) onReject?.(bad.map((f) => f.name));
     if (ok.length) onFiles(multiple ? ok : ok.slice(0, 1));
@@ -28,7 +31,7 @@ export function Dropzone({ extensions, multiple, title, hint, compact, onFiles, 
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     setOver(false);
-    handle(e.dataTransfer.files);
+    void handle(e.dataTransfer.files);
   };
 
   return (
@@ -69,10 +72,9 @@ export function Dropzone({ extensions, multiple, title, hint, compact, onFiles, 
         ref={input}
         type="file"
         className="hidden"
-        accept={extensions.join(',')}
         multiple={multiple}
         onChange={(e) => {
-          handle(e.target.files);
+          void handle(e.target.files);
           e.target.value = '';
         }}
       />

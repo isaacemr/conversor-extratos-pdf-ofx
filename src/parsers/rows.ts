@@ -46,6 +46,8 @@ interface Group {
   firstY: number;
   lastY: number;
   h: number;
+  /** Altura da linha que tem a data/valor. */
+  anchorY?: number;
   /** Fim da data inicial (x1), quando a linha-âncora começa com data. */
   dateEnd?: number;
   /** Início do texto da âncora sem data (para alinhar continuações). */
@@ -55,7 +57,7 @@ interface Group {
   isBalance?: boolean;
 }
 
-const BALANCE_LINE_RE = /^(d{1,5}s+)*(SALDO|SDO|S A L D O)/;
+const BALANCE_LINE_RE = /^(\d{1,5}\s+)*(SALDO|SDO|S A L D O)\b/;
 
 function classify(line: TextLine, isBarrier: (l: TextLine) => boolean): { kind: Kind; dateWords: number; textOnly: boolean } {
   if (isBarrier(line)) return { kind: 'barrier', dateWords: 0, textOnly: false };
@@ -74,6 +76,7 @@ function newGroup(line: TextLine, c: ReturnType<typeof classify>): Group {
     firstY: line.y,
     lastY: line.y,
     h: line.h,
+    anchorY: c.kind === 'anchor' ? line.y : undefined,
     dateEnd: c.dateWords ? line.words[c.dateWords - 1].x1 : undefined,
     textX0: c.kind === 'anchor' && !c.dateWords ? line.words[0].x0 : undefined,
     textOnly: c.textOnly,
@@ -90,6 +93,7 @@ function absorb(into: Group, g: Group): void {
   into.h = Math.max(into.h, g.h);
   if (g.kind === 'anchor') {
     into.kind = 'anchor';
+    into.anchorY ??= g.anchorY;
     into.dateEnd ??= g.dateEnd;
     into.textX0 ??= g.textX0;
     into.isBalance ||= g.isBalance;
@@ -161,6 +165,17 @@ function compatible(f: Group, a: Group): boolean {
   return true;
 }
 
+/**
+ * A linha já está completa: tem texto acima e abaixo da data em distâncias iguais (célula
+ * centralizada). Outro fragmento logo abaixo pertence à linha seguinte.
+ */
+function isCentered(g: Group): boolean {
+  if (g.anchorY === undefined) return false;
+  const above = g.anchorY - g.firstY;
+  const below = g.lastY - g.anchorY;
+  return above > 0.2 * g.h && Math.abs(above - below) <= 0.25 * g.h;
+}
+
 export function groupRows(lines: TextLine[], isBarrier: (l: TextLine) => boolean): TextLine[] {
   // 1. Encadeamento apertado: deslocamentos de poucos pontos são a mesma linha.
   const groups: Group[] = [];
@@ -191,7 +206,10 @@ export function groupRows(lines: TextLine[], isBarrier: (l: TextLine) => boolean
       const dp = p && p.page === f.page && p.kind !== 'barrier' ? f.firstY - p.lastY : Infinity;
       const dn = n && n.page === f.page && n.kind !== 'barrier' ? n.firstY - f.lastY : Infinity;
       // Empate (diferença menor que 1/4 de linha) favorece a linha de cima: continuação.
-      const order: Array<[Group | undefined, number]> = dp <= dn + 0.25 * f.h ? [[p, dp], [n, dn]] : [[n, dn], [p, dp]];
+      // Exceção: se a de cima já é uma célula centralizada completa, o fragmento é da de baixo.
+      const tie = 0.25 * f.h;
+      const up = p && isCentered(p) && n?.kind === 'anchor' && !n.isBalance ? dp < dn - tie : dp <= dn + tie;
+      const order: Array<[Group | undefined, number]> = up ? [[p, dp], [n, dn]] : [[n, dn], [p, dp]];
       for (const [target, d] of order) {
         if (!target || d > thr) continue;
         if (target.kind === 'fragment') break; // espera o vizinho se definir
